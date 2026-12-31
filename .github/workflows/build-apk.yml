@@ -14,8 +14,12 @@ jobs:
 
       - name: Extract ZIP if present
         run: |
-          if [ -f Qu16StationStudio.zip ]; then
+          if [ -f Qu16StationStudio_LiquidGlass.zip ]; then
+            unzip -o Qu16StationStudio_LiquidGlass.zip -d .
+          elif [ -f Qu16StationStudio.zip ]; then
             unzip -o Qu16StationStudio.zip -d .
+          elif ls *.zip 1> /dev/null 2>&1; then
+            unzip -o "$(ls -t *.zip | head -n 1)" -d .
           fi
 
       - name: Set up JDK 17
