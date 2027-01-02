@@ -1,9 +1,12 @@
-name: Build Android APK
+name: Build Qu-Mix Android APK
 
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -14,10 +17,8 @@ jobs:
 
       - name: Extract ZIP if present
         run: |
-          if [ -f Qu16StationStudio_LiquidGlass.zip ]; then
-            unzip -o Qu16StationStudio_LiquidGlass.zip -d .
-          elif [ -f Qu16StationStudio.zip ]; then
-            unzip -o Qu16StationStudio.zip -d .
+          if [ -f Qu-Mix.zip ]; then
+            unzip -o Qu-Mix.zip -d .
           elif ls *.zip 1> /dev/null 2>&1; then
             unzip -o "$(ls -t *.zip | head -n 1)" -d .
           fi
@@ -41,11 +42,23 @@ jobs:
           fi
           chmod +x gradlew
 
+      - name: Verify WebUI JS Syntax
+        run: |
+          for f in app/src/main/assets/webui/*.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+
       - name: Assemble Debug APK
         run: ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+      - name: Rename APK to Qu-Mix.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk Qu-Mix.apk
+
+      - name: Publish Direct APK to GitHub Releases (No ZIP wrapper)
+        uses: softprops/action-gh-release@v2
         with:
-          name: qu16-station-studio-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          tag_name: latest-apk
+          name: Qu-Mix APK
+          files: Qu-Mix.apk
+          prerelease: false
